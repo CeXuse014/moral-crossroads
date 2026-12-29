@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Moral Crossroads — 2–4 Player Ethical Dilemma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#0b0d12',
+                        slatecard: '#141822',
+                        slateborder: '#23293a',
+                        amberaccent: '#f59e0b',
+                        crimsonaccent: '#ef4444',
+                        emeraldstatus: '#10b981',
+                        ivory: '#f8fafc',
+                        muted: '#94a3b8',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'float-up': 'floatUp 1.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(14px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        floatUp: {
+                            '0%': { opacity: '1', transform: 'translateY(0) scale(0.9)' },
+                            '100%': { opacity: '0', transform: 'translateY(-44px) scale(1.25)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html, body {
+            background-color: #0b0d12;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(239, 68, 68, 0.07), transparent 40%);
+        }
+        .card-panel {
+            background: rgba(20, 24, 34, 0.92);
+            border: 1px solid #23293a;
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+        }
+        .choice-card {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .choice-card:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+        .choice-card.selected {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.14);
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
+        }
+        .tag-btn.selected {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.22);
+            color: #fef3c7;
+        }
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(11, 13, 18, 0.3);
+            border-top-color: #0b0d12;
+            border-radius: 9999px;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+        .spinner-light {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(248, 250, 252, 0.3);
+            border-top-color: #f8fafc;
+            border-radius: 9999px;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen font-sans selection:bg-amberaccent/30 selection:text-ivory">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-slateborder bg-obsidian/95 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <button id="btn-brand-home" type="button" class="flex items-center gap-2.5 text-left min-h-[48px] focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amberaccent to-crimsonaccent flex items-center justify-center shadow-lg shrink-0">
+                    <svg class="w-5 h-5 text-obsidian" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-sm sm:text-base font-bold tracking-wide text-ivory leading-none">MORAL CROSSROADS</h1>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-muted mt-0.5">2–4 Player Dilemma</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <!-- Tappable Connection Status Pill (Opens Diagnostics) -->
+                <button id="btn-header-status" type="button" class="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-full bg-slatecard border border-slateborder text-xs font-medium text-ivory/90 hover:border-amberaccent/50 transition">
+                    <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-amberaccent animate-pulse shrink-0"></span>
+                    <span id="header-conn-label" class="truncate max-w-[120px] sm:max-w-none">Connecting...</span>
+                </button>
+
+                <!-- Room Code Pill (Visible when in room) -->
+                <button id="btn-header-code" type="button" class="hidden items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-amberaccent/15 border border-amberaccent/40 text-xs font-mono font-bold text-amberaccent">
+                    <span id="header-room-code">----</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: LANDING / HOME                                          -->
+        <!-- =============================================================== -->
+        <section id="view-landing" class="animate-fade-in max-w-xl mx-auto w-full space-y-6">
+            <div class="text-center space-y-3">
+                <button id="btn-landing-status" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slatecard border border-slateborder text-xs font-semibold text-ivory hover:border-amberaccent/60 transition">
+                    <span id="landing-conn-dot" class="w-2 h-2 rounded-full bg-amberaccent animate-pulse"></span>
+                    <span id="landing-conn-text">Connecting...</span>
+                    <span class="text-[10px] text-muted underline ml-1">Diagnostics</span>
+                </button>
+
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ivory leading-tight">
+                    Where Do Your <span class="text-amberaccent">Values Break?</span>
+                </h2>
+                <p class="text-muted text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+                    2 to 4 friends across any network. Vote in secret on impossible ethical choices—then reveal every answer at once.
+                </p>
+            </div>
+
+            <!-- Player Name Card -->
+            <div class="card-panel rounded-2xl p-5 space-y-4">
+                <div class="space-y-1.5">
+                    <label for="player-name-input" class="block text-xs font-semibold uppercase tracking-wider text-muted">Your Display Name</label>
+                    <input id="player-name-input" type="text" maxlength="16" autocomplete="off" placeholder="e.g. Alex" class="w-full px-4 py-3.5 min-h-[48px] rounded-xl bg-obsidian border border-slateborder focus:border-amberaccent focus:outline-none text-base text-ivory placeholder-muted/50">
+                    <p id="name-hint" class="hidden text-xs text-amberaccent">Tip: Enter your name or we'll use "Player 1".</p>
+                </div>
+
+                <!-- Primary Create Online Room Button -->
+                <button id="btn-create-room" type="button" class="w-full py-4 px-5 min-h-[54px] rounded-xl bg-amberaccent hover:bg-amber-400 text-obsidian font-extrabold text-sm sm:text-base transition shadow-lg shadow-amberaccent/20 flex items-center justify-center gap-2.5 disabled:opacity-60">
+                    <span id="btn-create-spinner" class="spinner hidden"></span>
+                    <span id="btn-create-label">Create Online Room (Generate Code)</span>
+                </button>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slateborder"></div>
+                    <span class="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-muted">Or Join a Friend</span>
+                    <div class="flex-grow border-t border-slateborder"></div>
+                </div>
+
+                <!-- Join Room Row -->
+                <div class="flex gap-2.5">
+                    <input id="join-code-input" type="text" maxlength="4" autocomplete="off" placeholder="CODE" class="w-32 sm:w-36 px-3 py-3.5 min-h-[52px] rounded-xl bg-obsidian border border-slateborder focus:border-crimsonaccent focus:outline-none text-lg font-mono font-bold uppercase text-center tracking-[0.2em] text-amberaccent placeholder-muted/40">
+                    <button id="btn-join-room" type="button" class="flex-1 py-3.5 px-4 min-h-[52px] rounded-xl bg-white/10 hover:bg-white/15 border border-slateborder text-ivory font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 disabled:opacity-60">
+                        <span id="btn-join-spinner" class="spinner-light hidden"></span>
+                        <span id="btn-join-label">Join Room</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pass & Play Option -->
+            <div class="text-center">
+                <button id="btn-pass-play" type="button" class="w-full py-3.5 px-5 min-h-[52px] rounded-xl bg-slatecard hover:bg-slateborder/40 border border-slateborder text-sm text-ivory/90 font-semibold transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 text-amberaccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Pass &amp; Play (1 Screen, 2–4 Players)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: LOBBY (2 TO 4 PLAYERS)                                  -->
+        <!-- =============================================================== -->
+        <section id="view-lobby" class="hidden animate-fade-in max-w-3xl mx-auto w-full space-y-5">
+            <div class="text-center space-y-1">
+                <p id="lobby-engine-badge" class="text-xs uppercase tracking-[0.22em] font-bold text-emeraldstatus">Live Room</p>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-ivory">Waiting Room</h2>
+                <p id="lobby-subtitle" class="text-xs sm:text-sm text-muted">Share the 4-character code with 1 to 3 friends anywhere.</p>
+            </div>
+
+            <!-- Huge Room Code Card (Online Only) -->
+            <div id="lobby-code-card" class="card-panel rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-amberaccent/40">
+                <div class="text-center sm:text-left">
+                    <span class="block text-[11px] uppercase tracking-widest text-muted mb-1">Room Code</span>
+                    <div id="lobby-room-code" class="font-mono text-4xl sm:text-5xl font-extrabold tracking-[0.25em] text-amberaccent select-all leading-none">----</div>
+                </div>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                    <button id="btn-lobby-copy-code" type="button" class="flex-1 sm:flex-none px-4 py-3 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/15 border border-slateborder text-ivory text-xs font-bold uppercase tracking-wider transition">
+                        Copy Code
+                    </button>
+                    <button id="btn-lobby-copy-link" type="button" class="flex-1 sm:flex-none px-4 py-3 min-h-[48px] rounded-xl bg-amberaccent/20 hover:bg-amberaccent/30 border border-amberaccent/40 text-amberaccent text-xs font-bold uppercase tracking-wider transition">
+                        Copy Invite Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Local Player Count Selector (Pass & Play Only) -->
+            <div id="local-count-bar" class="hidden card-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Number of Players</span>
+                <div id="local-count-buttons" class="flex items-center gap-2">
+                    <button type="button" data-local-count="2" class="px-4 py-2 min-h-[44px] rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-ivory">2</button>
+                    <button type="button" data-local-count="3" class="px-4 py-2 min-h-[44px] rounded-xl border border-amberaccent bg-amberaccent/20 text-xs font-bold text-amberaccent">3</button>
+                    <button type="button" data-local-count="4" class="px-4 py-2 min-h-[44px] rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-ivory">4</button>
+                </div>
+            </div>
+
+            <!-- 4 Player Slots -->
+            <div id="lobby-slots-container" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Host Settings & Start Controls -->
+            <div class="card-panel rounded-2xl p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="select-rounds" class="block text-[11px] uppercase tracking-wider text-muted mb-1.5">Rounds</label>
+                        <select id="select-rounds" class="w-full min-h-[46px] bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-ivory focus:outline-none focus:border-amberaccent">
+                            <option value="5" selected>5 Rounds</option>
+                            <option value="8">8 Rounds</option>
+                            <option value="12">12 Rounds</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="select-timer" class="block text-[11px] uppercase tracking-wider text-muted mb-1.5">Turn Timer</label>
+                        <select id="select-timer" class="w-full min-h-[46px] bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-ivory focus:outline-none focus:border-amberaccent">
+                            <option value="0" selected>Off</option>
+                            <option value="30">30 Seconds</option>
+                            <option value="60">60 Seconds</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                    <button id="btn-add-bot" type="button" class="hidden px-4 py-3 min-h-[48px] rounded-xl bg-white/10 hover:bg-white/15 border border-slateborder text-ivory text-xs sm:text-sm font-semibold transition">
+                        + Add AI Bot
+                    </button>
+                    <button id="btn-start-game" type="button" disabled class="flex-1 sm:flex-none px-7 py-3.5 min-h-[52px] rounded-xl bg-gradient-to-r from-amberaccent to-crimsonaccent text-ivory font-extrabold text-sm uppercase tracking-wider transition shadow-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                        Start Game (1/2+ Players)
+                    </button>
+                </div>
+                <p id="lobby-status-text" class="text-xs text-muted text-center sm:text-right">Waiting for at least 2 players...</p>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: PASS & PLAY PRIVACY HANDOFF                             -->
+        <!-- =============================================================== -->
+        <section id="view-privacy-cover" class="hidden animate-fade-in max-w-md mx-auto w-full text-center">
+            <div class="card-panel rounded-3xl p-7 space-y-6 border-amberaccent/40">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-amberaccent/15 border border-amberaccent/40 flex items-center justify-center text-amberaccent">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                    </svg>
+                </div>
+                <div class="space-y-2">
+                    <p class="text-xs uppercase tracking-[0.25em] text-amberaccent font-bold">Pass the Device</p>
+                    <h2 id="privacy-player-name" class="font-serif text-3xl font-bold text-ivory">Player 1</h2>
+                    <p class="text-sm text-muted">Make sure other players look away before viewing your secret vote.</p>
+                </div>
+                <button id="btn-privacy-reveal" type="button" class="w-full py-4 min-h-[54px] rounded-xl bg-amberaccent hover:bg-amber-400 text-obsidian font-extrabold text-sm uppercase tracking-wider shadow-lg">
+                    I'm Ready — Show Dilemma
+                </button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 4: ACTIVE GAMEPLAY (VOTING & REVEAL)                       -->
+        <!-- =============================================================== -->
+        <section id="view-game" class="hidden animate-fade-in max-w-4xl mx-auto w-full space-y-5">
+            <!-- Round Header + Timer + Lock-in Status -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="game-round-pill" class="px-3 py-1 rounded-full bg-white/10 border border-slateborder text-xs font-mono font-bold text-ivory">ROUND 1 / 5</span>
+                    <span id="game-category-pill" class="px-3 py-1 rounded-full bg-amberaccent/15 border border-amberaccent/30 text-xs font-semibold text-amberaccent">Theme</span>
+                    <span id="game-timer-pill" class="hidden px-3 py-1 rounded-full bg-crimsonaccent/20 border border-crimsonaccent/40 text-xs font-mono font-bold text-crimsonaccent">30s</span>
+                </div>
+                <div id="game-player-status-bar" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+
+            <!-- Scenario Card -->
+            <div class="card-panel rounded-2xl p-5 sm:p-7 space-y-3">
+                <h2 id="scenario-title" class="font-serif text-2xl sm:text-3xl font-bold text-ivory leading-snug">Scenario Title</h2>
+                <p id="scenario-desc" class="text-sm sm:text-base text-ivory/85 leading-relaxed">Scenario description...</p>
+            </div>
+
+            <!-- PHASE A: SECRET VOTING -->
+            <div id="phase-voting" class="space-y-4">
+                <div id="options-container" class="grid gap-3"></div>
+
+                <!-- Optional Reasoning Tag & 1-Line Defense -->
+                <div class="card-panel rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-muted">Optional Reasoning Tag</span>
+                        <span class="text-[11px] text-muted/80">1-tap</span>
+                    </div>
+                    <div id="rationale-tag-container" class="flex flex-wrap gap-2">
+                        <button type="button" data-tag="Selfless" class="tag-btn px-3.5 py-2 min-h-[40px] rounded-xl bg-obsidian border border-slateborder text-xs font-semibold text-ivory/90 transition">Selfless</button>
+                        <button type="button" data-tag="Ruthless" class="tag-btn px-3.5 py-2 min-h-[40px] rounded-xl bg-obsidian border border-slateborder text-xs font-semibold text-ivory/90 transition">Ruthless</button>
+                        <button type="button" data-tag="Pragmatic" class="tag-btn px-3.5 py-2 min-h-[40px] rounded-xl bg-obsidian border border-slateborder text-xs font-semibold text-ivory/90 transition">Pragmatic</button>
+                        <button type="button" data-tag="Emotional" class="tag-btn px-3.5 py-2 min-h-[40px] rounded-xl bg-obsidian border border-slateborder text-xs font-semibold text-ivory/90 transition">Emotional</button>
+                        <button type="button" data-tag="Principled" class="tag-btn px-3.5 py-2 min-h-[40px] rounded-xl bg-obsidian border border-slateborder text-xs font-semibold text-ivory/90 transition">Principled</button>
+                    </div>
+                    <input id="defense-note-input" type="text" maxlength="80" autocomplete="off" placeholder="Optional 1-line defense (max 80 chars)..." class="w-full px-3.5 py-3 min-h-[46px] rounded-xl bg-obsidian border border-slateborder focus:border-amberaccent focus:outline-none text-sm text-ivory placeholder-muted/50">
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="voting-helper-text" class="text-xs text-muted text-center sm:text-left">Your choice stays hidden until everyone locks in.</p>
+                    <button id="btn-lock-choice" type="button" disabled class="w-full sm:w-auto px-8 py-4 min-h-[52px] rounded-xl bg-amberaccent hover:bg-amber-400 text-obsidian font-extrabold text-sm uppercase tracking-wider transition shadow-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                        Lock In Choice
+                    </button>
+                </div>
+            </div>
+
+            <!-- PHASE B: DRAMATIC REVEAL & DISCUSSION -->
+            <div id="phase-reveal" class="hidden space-y-5 relative">
+                <!-- Floating Reactions Layer -->
+                <div id="floating-reactions-layer" class="pointer-events-none fixed bottom-24 right-6 z-40 flex flex-col items-end gap-1"></div>
+
+                <!-- Dynamic Group Verdict Banner -->
+                <div id="verdict-banner" class="rounded-2xl p-5 text-center border animate-slide-up">
+                    <p id="verdict-tag" class="text-xs uppercase tracking-[0.22em] font-bold mb-1">Verdict</p>
+                    <h3 id="verdict-title" class="font-serif text-2xl sm:text-3xl font-bold text-ivory">Verdict Title</h3>
+                    <p id="verdict-subtitle" class="text-xs sm:text-sm text-ivory/80 mt-1">Verdict subtitle</p>
+                </div>
+
+                <!-- Side-by-Side Reveal Cards (Adapts to 2, 3, or 4 Players) -->
+                <div id="reveal-cards-container" class="grid sm:grid-cols-2 gap-3.5"></div>
+
+                <!-- Quick-Reaction Emoji Bar -->
+                <div class="card-panel rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <span class="text-xs uppercase tracking-wider text-muted font-bold">Live Reactions</span>
+                        <div id="reaction-buttons" class="flex items-center flex-wrap justify-center gap-2">
+                            <button type="button" data-emoji="😱" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>😱</span><span class="text-xs font-mono text-muted" data-count-for="😱">0</span></button>
+                            <button type="button" data-emoji="🤝" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>🤝</span><span class="text-xs font-mono text-muted" data-count-for="🤝">0</span></button>
+                            <button type="button" data-emoji="💀" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>💀</span><span class="text-xs font-mono text-muted" data-count-for="💀">0</span></button>
+                            <button type="button" data-emoji="🧠" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>🧠</span><span class="text-xs font-mono text-muted" data-count-for="🧠">0</span></button>
+                            <button type="button" data-emoji="🔥" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>🔥</span><span class="text-xs font-mono text-muted" data-count-for="🔥">0</span></button>
+                            <button type="button" data-emoji="⚖️" class="px-3 py-2 min-h-[46px] rounded-xl bg-obsidian hover:bg-white/10 border border-slateborder text-lg transition active:scale-90 flex items-center gap-1.5"><span>⚖️</span><span class="text-xs font-mono text-muted" data-count-for="⚖️">0</span></button>
+                        </div>
+                    </div>
+                    <div id="reaction-feed" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+                </div>
+
+                <!-- Next Dilemma Button -->
+                <div class="flex flex-col items-center gap-2">
+                    <button id="btn-next-round" type="button" class="w-full sm:w-auto px-9 py-4 min-h-[52px] rounded-xl bg-gradient-to-r from-amberaccent to-crimsonaccent text-ivory font-extrabold text-sm uppercase tracking-wider transition shadow-lg disabled:opacity-45">
+                        Next Dilemma
+                    </button>
+                    <p id="next-round-helper" class="hidden text-xs text-muted">Waiting for host to advance...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 5: END-OF-GAME MORAL ALIGNMENT REPORT                      -->
+        <!-- =============================================================== -->
+        <section id="view-summary" class="hidden animate-fade-in max-w-4xl mx-auto w-full space-y-6">
+            <div class="text-center space-y-2">
+                <p class="text-xs uppercase tracking-[0.25em] text-amberaccent font-bold">Final Judgment</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory">Moral Alignment Report</h2>
+                <p class="text-sm text-muted">How closely did your consciences align under pressure?</p>
+            </div>
+
+            <!-- Player Archetype Cards -->
+            <div id="summary-archetypes" class="grid sm:grid-cols-2 gap-4"></div>
+
+            <!-- Pairwise Compatibility Matrix -->
+            <div class="card-panel rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="font-serif text-lg font-bold text-ivory">Pairwise Compatibility Matrix</h3>
+                    <span id="summary-highlights" class="text-xs text-amberaccent font-semibold"></span>
+                </div>
+                <div id="summary-matrix" class="grid sm:grid-cols-2 gap-3.5"></div>
+            </div>
+
+            <!-- Play Again / Home -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btn-play-again" type="button" class="w-full sm:w-auto px-7 py-4 min-h-[52px] rounded-xl bg-gradient-to-r from-amberaccent to-crimsonaccent text-ivory font-extrabold text-sm uppercase tracking-wider transition shadow-lg disabled:opacity-45">
+                    Play Again (Same Room)
+                </button>
+                <button id="btn-summary-home" type="button" class="w-full sm:w-auto px-7 py-4 min-h-[52px] rounded-xl bg-white/10 hover:bg-white/15 border border-slateborder text-ivory font-bold text-sm transition">
+                    Return to Home
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Confirm Modal -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="card-panel rounded-2xl max-w-sm w-full p-6 space-y-4 animate-slide-up">
+            <h3 id="modal-title" class="font-serif text-lg font-bold text-ivory">Confirm</h3>
+            <p id="modal-body" class="text-sm text-muted leading-relaxed">Are you sure?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btn-modal-cancel" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-ivory transition">Cancel</button>
+                <button id="btn-modal-confirm" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-crimsonaccent hover:bg-red-600 text-xs font-bold text-ivory transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Diagnostics Modal -->
+    <div id="diagnostics-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="card-panel rounded-2xl max-w-lg w-full p-5 space-y-4 animate-slide-up max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-lg font-bold text-ivory">Connection Diagnostics</h3>
+                    <p id="diag-engine-summary" class="text-xs text-muted">Active Engine: Initializing...</p>
+                </div>
+                <button id="btn-diag-close" type="button" class="px-3 py-2 min-h-[40px] rounded-xl bg-white/10 text-xs font-bold text-ivory">Close</button>
+            </div>
+            <div id="diag-log-list" class="flex-1 overflow-y-auto bg-obsidian rounded-xl p-3 border border-slateborder font-mono text-[11px] space-y-1.5 min-h-[160px] max-h-[320px]"></div>
+            <div class="flex items-center justify-between gap-2">
+                <button id="btn-diag-retry" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-amberaccent/20 border border-amberaccent/40 text-amberaccent text-xs font-bold">Retry Cloud / P2P</button>
+                <button id="btn-diag-copy" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-white/10 text-ivory text-xs font-bold">Copy Logs</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Standard Script (Zero Static External Module Imports = Never Fails to Boot) -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =====================================================================
+            // 1. DIAGNOSTICS & GLOBAL ERROR HANDLERS
+            // =====================================================================
+            const diagLogs = [];
+
+            function addDiagLog(level, msg) {
+                const time = new Date().toLocaleTimeString([], { hour12: false });
+                const entry = `[${time}] [${level.toUpperCase()}] ${msg}`;
+                diagLogs.push(entry);
+                if (diagLogs.length > 80) diagLogs.shift();
+                renderDiagLogs();
+            }
+
+            function renderDiagLogs() {
+                const list = document.getElementById('diag-log-list');
+                if (!list) return;
+                list.innerHTML = diagLogs.map(line => {
+                    const color = line.includes('[ERROR]') ? 'text-rose-400'
+                        : line.includes('[WARN]') ? 'text-amber-300'
+                        : line.includes('[OK]') ? 'text-emerald-400'
+                        : 'text-slate-300';
+                    return `<div class="${color} break-words">${escapeHtml(line)}</div>`;
+                }).join('');
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(message, type) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                const styles =
+                    type === 'success' ? 'border-emerald-500/60 bg-emerald-950/95 text-emerald-100' :
+                    type === 'error' ? 'border-red-500/70 bg-red-950/95 text-red-100' :
+                    'border-amberaccent/60 bg-slatecard/95 text-ivory';
+                toast.className = `pointer-events-auto w-full px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl animate-slide-up text-center ${styles}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, 4200);
+            }
+
+            window.addEventListener('error', function (e) {
+                const msg = e.message || 'Unknown script error';
+                addDiagLog('error', `WindowError: ${msg}`);
+                showToast(`Error: ${msg}`, 'error');
+            });
+
+            window.addEventListener('unhandledrejection', function (e) {
+                const reason = e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejected';
+                addDiagLog('error', `UnhandledRejection: ${reason}`);
+                showToast(`Network/Async Error: ${reason}`, 'error');
+            });
+
+            // =====================================================================
+            // 2. 20 CURATED HARD MORAL DILEMMAS (4 THEMES)
+            // =====================================================================
+            const DILEMMAS = [
+                // Theme 1: Survival & Sacrifice
+                {
+                    id: 'd1', theme: 'Survival & Sacrifice',
+                    title: 'The Last Lifeboat Seat',
+                    description: 'A sinking ship leaves one final seat on the last lifeboat. Three people reach it simultaneously. You control the gate—who gets the seat?',
+                    options: [
+                        { id: 'A', title: 'The Pregnant Stranger', cost: 'Sacrifices two other lives for the promise of a future generation.', trait: 'idealist' },
+                        { id: 'B', title: 'The Trauma Surgeon', cost: 'Values future utility over equal human worth.', trait: 'utilitarian' },
+                        { id: 'C', title: 'Your Younger Sibling', cost: 'Abandons impartiality for fierce personal loyalty.', trait: 'loyalist' }
+                    ]
+                },
+                {
+                    id: 'd2', theme: 'Survival & Sacrifice',
+                    title: 'The Contaminated Cure',
+                    description: 'A deadly pandemic kills thousands daily. You discover the only working vaccine was illegally tested on unwilling prisoners. Publishing the truth halts rollout for a year.',
+                    options: [
+                        { id: 'A', title: 'Stay Silent Until After', cost: 'Saves thousands while covering up grave human rights abuses.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Expose the Crime Now', cost: 'Upholds justice while thousands die waiting for a new trial.', trait: 'idealist' },
+                        { id: 'C', title: 'Leak Data Anonymously', cost: 'Sparks public panic and legal chaos while avoiding blame.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd3', theme: 'Survival & Sacrifice',
+                    title: 'The Oxygen Valve',
+                    description: 'Your deep-sea station is losing oxygen. Only two escape pods work for three crew members. You can lock one pod remotely with the engineer—or flip a coin.',
+                    options: [
+                        { id: 'A', title: 'Flip a Fair Coin', cost: 'Risks your own death to remain completely impartial.', trait: 'idealist' },
+                        { id: 'B', title: 'Take the Engineer & Go', cost: 'Ensures technical survival but makes you a deliberate killer.', trait: 'pragmatist' },
+                        { id: 'C', title: 'Volunteer to Stay Behind', cost: 'Sacrifices your own life so others do not have to choose.', trait: 'loyalist' }
+                    ]
+                },
+                {
+                    id: 'd4', theme: 'Survival & Sacrifice',
+                    title: 'The Autonomous Trolley',
+                    description: 'You are programming a self-driving car’s emergency protocol. In an unavoidable crash, should it protect the passenger inside, or swerve to save a larger group of pedestrians?',
+                    options: [
+                        { id: 'A', title: 'Always Minimize Deaths', cost: 'Treats the owner who bought the car as expendable.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Protect the Passenger', cost: 'Values personal contract over greater human loss.', trait: 'loyalist' },
+                        { id: 'C', title: 'Never Actively Swerve', cost: 'Refuses to play God, even when more people die.', trait: 'idealist' }
+                    ]
+                },
+                {
+                    id: 'd5', theme: 'Survival & Sacrifice',
+                    title: 'The Final Transplant',
+                    description: 'One viable heart is available for two patients: a 25-year-old who damaged their health through reckless choices, and a 65-year-old philanthropist who lived carefully.',
+                    options: [
+                        { id: 'A', title: 'Give to the 25-Year-Old', cost: 'Rewards potential lifespan over past responsibility.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Give to the 65-Year-Old', cost: 'Rewards moral conduct over years left to live.', trait: 'idealist' },
+                        { id: 'C', title: 'Strict Random Lottery', cost: 'Refuses to judge human worth altogether.', trait: 'pragmatist' }
+                    ]
+                },
+                // Theme 2: Loyalty vs. Truth
+                {
+                    id: 'd6', theme: 'Loyalty vs. Truth',
+                    title: 'The Hit-and-Run Confession',
+                    description: 'Your closest friend confesses they caused a hit-and-run that seriously injured a stranger. Police are about to charge an innocent person who faces years in prison.',
+                    options: [
+                        { id: 'A', title: 'Turn Your Friend In', cost: 'Destroys a lifelong bond to save an innocent stranger.', trait: 'idealist' },
+                        { id: 'B', title: 'Give Them 48 Hours', cost: 'Risks them fleeing or covering their tracks.', trait: 'pragmatist' },
+                        { id: 'C', title: 'Keep Their Secret', cost: 'Allows an innocent person to serve prison time for your loyalty.', trait: 'loyalist' }
+                    ]
+                },
+                {
+                    id: 'd7', theme: 'Loyalty vs. Truth',
+                    title: 'The Dying Parent’s Illusion',
+                    description: 'Your dying parent believes your estranged sibling—who actually cut all ties—still loves them. They ask you to read a goodbye letter you know is fake.',
+                    options: [
+                        { id: 'A', title: 'Write a Loving Fake Letter', cost: 'Grants peace in death through a calculated lie.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Tell the Gentle Truth', cost: 'Respects their dignity but risks breaking their heart at the end.', trait: 'idealist' },
+                        { id: 'C', title: 'Deflect & Change Subject', cost: 'Avoids lying directly while leaving lingering doubt.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd8', theme: 'Loyalty vs. Truth',
+                    title: 'The Stolen Inheritance',
+                    description: 'Your partner forged a relative’s will to pay off crippling family debt. Without it, you lose your home. With it, a wealthy distant cousin loses money they will never miss.',
+                    options: [
+                        { id: 'A', title: 'Force Them to Return It', cost: 'Leaves you homeless and fractures your relationship.', trait: 'idealist' },
+                        { id: 'B', title: 'Say Nothing & Keep It', cost: 'Makes you an accomplice to fraud for survival.', trait: 'loyalist' },
+                        { id: 'C', title: 'Repay Quietly Over Years', cost: 'Aims to right the wrong without exposing your partner.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd9', theme: 'Loyalty vs. Truth',
+                    title: 'The Whistleblower’s Trap',
+                    description: 'At your hospital, a beloved senior mentor accidentally misread a scan, causing no harm this time. Reporting it triggers an audit that ends their career right before retirement.',
+                    options: [
+                        { id: 'A', title: 'File the Official Report', cost: 'Destroys a mentor’s legacy to prevent future mistakes.', trait: 'idealist' },
+                        { id: 'B', title: 'Urge Early Retirement', cost: 'Protects them while risking patients during the transition.', trait: 'pragmatist' },
+                        { id: 'C', title: 'Cover It Up This Once', cost: 'Places loyalty over protocol; future negligence is on you.', trait: 'loyalist' }
+                    ]
+                },
+                {
+                    id: 'd10', theme: 'Loyalty vs. Truth',
+                    title: 'The Cheating Partner',
+                    description: 'You accidentally catch your best friend’s fiancé cheating a week before their massive wedding. Your friend has never been happier, and the fiancé swears it was a one-time mistake.',
+                    options: [
+                        { id: 'A', title: 'Tell Your Friend Immediately', cost: 'Shatters their wedding and happiness days before the ceremony.', trait: 'idealist' },
+                        { id: 'B', title: 'Force Fiancé to Confess', cost: 'Gives the cheater control over how the truth is framed.', trait: 'pragmatist' },
+                        { id: 'C', title: 'Stay Out of It', cost: 'Protects short-term joy while letting a marriage start on a lie.', trait: 'loyalist' }
+                    ]
+                },
+                // Theme 3: Power & Justice
+                {
+                    id: 'd11', theme: 'Power & Justice',
+                    title: 'The Mind-Reading Algorithm',
+                    description: 'An AI predicts violent crimes with 92% accuracy by secretly scanning private messages. Deploying it cuts murders by 80%—but 8% of people arrested are completely innocent.',
+                    options: [
+                        { id: 'A', title: 'Deploy It Secretly', cost: 'Trades universal privacy and innocent lives for safety.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Use Only on Repeat Felons', cost: 'Leaves most victims unprotected to preserve civil liberties.', trait: 'pragmatist' },
+                        { id: 'C', title: 'Destroy the Algorithm', cost: 'Preserves freedom while accepting preventable murders.', trait: 'idealist' }
+                    ]
+                },
+                {
+                    id: 'd12', theme: 'Power & Justice',
+                    title: 'The Unpunished Tyrant',
+                    description: 'A corrupt executive ruined your family’s livelihood and walked free. You now hold proof that will jail them—but releasing it will also bankrupt 400 innocent employees.',
+                    options: [
+                        { id: 'A', title: 'Release Everything', cost: 'Delivers personal justice at the expense of 400 families.', trait: 'loyalist' },
+                        { id: 'B', title: 'Destroy the Evidence', cost: 'Protects employees while letting the guilty walk away rich.', trait: 'utilitarian' },
+                        { id: 'C', title: 'Force a Quiet Payout', cost: 'Compromises justice for a private settlement.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd13', theme: 'Power & Justice',
+                    title: 'The Forbidden Discovery',
+                    description: 'As a historian, you uncover proof that your nation’s beloved peace treaty—the foundation of 50 years of harmony—was built on a fabricated atrocity.',
+                    options: [
+                        { id: 'A', title: 'Publish the Proof', cost: 'Risks reigniting ancient hatred and war for historical truth.', trait: 'idealist' },
+                        { id: 'B', title: 'Bury the Documents', cost: 'Protects living generations by perpetuating a lie.', trait: 'utilitarian' },
+                        { id: 'C', title: 'Seal for 100 Years', cost: 'Passes the moral burden to a future generation.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd14', theme: 'Power & Justice',
+                    title: 'The Dirty Ransom',
+                    description: 'Hackers hold a city hospital’s records hostage for $2 million. Paying immediately restores life-saving systems—but directly funds future attacks on other hospitals.',
+                    options: [
+                        { id: 'A', title: 'Pay the Ransom Now', cost: 'Saves today’s patients while endangering future hospitals.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Refuse & Rebuild', cost: 'Takes a principled stand while patients suffer delays.', trait: 'idealist' },
+                        { id: 'C', title: 'Negotiate & Stall', cost: 'Gambles with patient lives hoping law enforcement tracks them.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd15', theme: 'Power & Justice',
+                    title: 'The Vigilante’s List',
+                    description: 'You discover your quiet neighbor is anonymously returning stolen money from cartels to struggling local families—but sometimes uses violent intimidation to collect it.',
+                    options: [
+                        { id: 'A', title: 'Report to Police', cost: 'Upholds the law while cutting off aid to desperate families.', trait: 'idealist' },
+                        { id: 'B', title: 'Look the Other Way', cost: 'Implicitly endorses vigilante violence for good outcomes.', trait: 'utilitarian' },
+                        { id: 'C', title: 'Warn Them to Stop', cost: 'Puts yourself directly in the path of dangerous people.', trait: 'pragmatist' }
+                    ]
+                },
+                // Theme 4: Personal Ethics
+                {
+                    id: 'd16', theme: 'Personal Ethics',
+                    title: 'The Memory Eraser',
+                    description: 'A pill permanently erases traumatic grief. A devastated friend begs you to approve it—even though erasing the tragedy also erases every happy memory of that person.',
+                    options: [
+                        { id: 'A', title: 'Approve Their Choice', cost: 'Ends unbearable pain by hollowing out their identity.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Refuse & Talk Them Out', cost: 'Forces them to endure agony because grief has meaning.', trait: 'idealist' },
+                        { id: 'C', title: 'Make Them Wait a Year', cost: 'Delays relief hoping time heals what science could erase.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd17', theme: 'Personal Ethics',
+                    title: 'The Experience Machine',
+                    description: 'You can plug into a simulation where you live an extraordinarily happy, fulfilling life—but none of it is real, and your real body sleeps until you die.',
+                    options: [
+                        { id: 'A', title: 'Plug In Forever', cost: 'Chooses blissful illusion over painful, authentic reality.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Stay in Real World', cost: 'Accepts guaranteed suffering in exchange for real meaning.', trait: 'idealist' },
+                        { id: 'C', title: 'Plug In Only at Old Age', cost: 'Treats reality as a duty and simulation as a reward.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd18', theme: 'Personal Ethics',
+                    title: 'The Unlocked Phone',
+                    description: 'You strongly suspect your partner is hiding something serious. Their phone is unlocked while they shower. Looking will either confirm your fear or permanently poison trust.',
+                    options: [
+                        { id: 'A', title: 'Look Through It', cost: 'Violates their privacy to protect yourself from betrayal.', trait: 'pragmatist' },
+                        { id: 'B', title: 'Don’t Look—Ask Directly', cost: 'Risks being lied to while keeping your integrity intact.', trait: 'idealist' },
+                        { id: 'C', title: 'Wait for Clear Proof', cost: 'Endures anxiety while leaving the truth to chance.', trait: 'loyalist' }
+                    ]
+                },
+                {
+                    id: 'd19', theme: 'Personal Ethics',
+                    title: 'The AI Replacement',
+                    description: 'You can replace your struggling small business’s 6 loyal employees with an AI tool that saves the company from bankruptcy. Keeping them likely means everyone loses their job in 6 months.',
+                    options: [
+                        { id: 'A', title: 'Automate & Survive', cost: 'Betrays loyal staff immediately to save the company.', trait: 'utilitarian' },
+                        { id: 'B', title: 'Keep Staff & Fight', cost: 'Honors loyalty even if the ship sinks together.', trait: 'loyalist' },
+                        { id: 'C', title: 'Cut Half & Retrain Rest', cost: 'Forces you to pick favorites among people who trusted you.', trait: 'pragmatist' }
+                    ]
+                },
+                {
+                    id: 'd20', theme: 'Personal Ethics',
+                    title: 'The Anonymous Fortune',
+                    description: 'A banking glitch mistakenly deposits $500,000 from a predatory billionaire’s offshore shell account into yours. An expert confirms it is untraceable and will never be noticed.',
+                    options: [
+                        { id: 'A', title: 'Keep It for Your Family', cost: 'Secures your future through quiet theft.', trait: 'loyalist' },
+                        { id: 'B', title: 'Donate It All to Charity', cost: 'Justifies stealing by redistributing wealth yourself.', trait: 'utilitarian' },
+                        { id: 'C', title: 'Report the Glitch', cost: 'Preserves your conscience while returning money to a predator.', trait: 'idealist' }
+                    ]
+                }
+            ];
+
+            const PLAYER_COLORS = [
+                { bg: 'bg-amber-500', text: 'text-amber-400', border: 'border-amber-500' },
+                { bg: 'bg-rose-500', text: 'text-rose-400', border: 'border-rose-500' },
+                { bg: 'bg-sky-500', text: 'text-sky-400', border: 'border-sky-500' },
+                { bg: 'bg-emerald-500', text: 'text-emerald-400', border: 'border-emerald-500' }
+            ];
+
+            const ARCHETYPES = {
+                utilitarian: {
+                    name: 'The Cold Utilitarian',
+                    tagline: 'The greater good outweighs individual pain.',
+                    desc: 'You weigh outcomes mathematically, willing to make hard sacrifices when the numbers justify the result.'
+                },
+                idealist: {
+                    name: 'The Unbending Idealist',
+                    tagline: 'Principles must never bend under pressure.',
+                    desc: 'Truth, fairness, and human dignity come first—even when the personal cost is steep.'
+                },
+                loyalist: {
+                    name: 'The Devoted Loyalist',
+                    tagline: 'Bonds and personal trust above abstract rules.',
+                    desc: 'You protect your inner circle fiercely, choosing the people you love over detached logic.'
+                },
+                pragmatist: {
+                    name: 'The Ruthless Pragmatist',
+                    tagline: 'Seek the path that survives reality.',
+                    desc: 'You avoid absolutes, balancing morality against real-world consequences and timing.'
+                },
+                wildcard: {
+                    name: 'The Wildcard',
+                    tagline: 'Unpredictable, instinctive, and impossible to box in.',
+                    desc: 'Your moral compass shifts with the moment—combining empathy, realism, and surprise.'
+                }
+            };
+
+            const BOT_NAMES = ['Echo (AI)', 'Vesper (AI)', 'Nyx (AI)', 'Orion (AI)'];
+
+            // =====================================================================
+            // 3. DUAL-ENGINE MULTIPLAYER STATE (FIREBASE + PEERJS FALLBACK)
+            // =====================================================================
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'moral-crossroads-app';
+            let activeEngine = 'none'; // 'firebase' | 'peerjs' | 'none'
+            let engineInitPromise = null;
+
+            // Firebase refs
+            let fb = { db: null, auth: null, user: null, mod: null };
+
+            // PeerJS refs
+            let p2p = {
+                peer: null,
+                hostConn: null,     // Guest -> Host connection
+                guestConns: {},     // Host -> { peerId: DataConnection }
+                scriptLoaded: false
+            };
+
+            const state = {
+                mode: 'online',       // 'online' | 'local'
+                roomCode: null,
+                playerId: 'u_' + Math.random().toString(36).slice(2, 10),
+                isHost: false,
+                roomData: null,
+                selectedOptionId: null,
+                selectedTag: null,
+                localTurnIndex: 0,
+                localPlayerCount: 3,
+                unsubscribeFb: null,
+                modalCallback: null,
+                botVotePendingRound: -1,
+                timerInterval: null,
+                timerRemaining: 0,
+                lastReactionCount: 0
+            };
+
+            function setConnectionUI(status, label) {
+                const dotClass =
+                    status === 'live' ? 'bg-emeraldstatus' :
+                    status === 'p2p' ? 'bg-emeraldstatus' :
+                    status === 'local' ? 'bg-amberaccent' :
+                    status === 'error' ? 'bg-crimsonaccent' :
+                    'bg-amberaccent animate-pulse';
+
+                const hDot = document.getElementById('header-conn-dot');
+                const hLbl = document.getElementById('header-conn-label');
+                const lDot = document.getElementById('landing-conn-dot');
+                const lTxt = document.getElementById('landing-conn-text');
+                const dSum = document.getElementById('diag-engine-summary');
+
+                if (hDot) hDot.className = `w-2 h-2 rounded-full shrink-0 ${dotClass}`;
+                if (hLbl) hLbl.textContent = label;
+                if (lDot) lDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+                if (lTxt) lTxt.textContent = label;
+                if (dSum) dSum.textContent = `Active Engine: ${label} (${activeEngine.toUpperCase()})`;
+            }
+
+            function withTimeout(promise, ms, errMsg) {
+                return Promise.race([
+                    promise,
+                    new Promise((_, reject) => setTimeout(() => reject(new Error(errMsg)), ms))
+                ]);
+            }
+
+            function loadScriptDynamic(src, timeoutMs) {
+                return new Promise((resolve, reject) => {
+                    const existing = document.querySelector(`script[src="${src}"]`);
+                    if (existing && window.Peer) {
+                        resolve();
+                        return;
+                    }
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.async = true;
+                    const timer = setTimeout(() => reject(new Error('Script load timeout: ' + src)), timeoutMs);
+                    s.onload = () => { clearTimeout(timer); resolve(); };
+                    s.onerror = () => { clearTimeout(timer); reject(new Error('Script failed to load: ' + src)); };
+                    document.head.appendChild(s);
+                });
+            }
+
+            async function initOnlineEngine(forceRetry) {
+                if (engineInitPromise && !forceRetry) return engineInitPromise;
+                engineInitPromise = (async () => {
+                    setConnectionUI('connecting', 'Connecting...');
+                    addDiagLog('info', 'Initializing online multiplayer engine...');
+
+                    // ENGINE A: Try Firebase Firestore first
+                    try {
+                        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                            addDiagLog('info', 'Firebase config detected. Loading SDKs...');
+                            const config = typeof __firebase_config === 'string'
+                                ? JSON.parse(__firebase_config)
+                                : __firebase_config;
+
+                            const [appMod, authMod, fsMod] = await withTimeout(
+                                Promise.all([
+                                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                                ]),
+                                6000,
+                                'Firebase SDK load timed out (6s)'
+                            );
+
+                            const app = appMod.initializeApp(config);
+                            const auth = authMod.getAuth(app);
+                            const db = fsMod.getFirestore(app);
+
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                await withTimeout(authMod.signInWithCustomToken(auth, __initial_auth_token), 6000, 'Custom token auth timeout');
+                            } else {
+                                await withTimeout(authMod.signInAnonymously(auth), 6000, 'Anonymous auth timeout');
+                            }
+
+                            if (auth.currentUser) {
+                                fb.db = db;
+                                fb.auth = auth;
+                                fb.user = auth.currentUser;
+                                fb.mod = fsMod;
+                                state.playerId = auth.currentUser.uid;
+                                activeEngine = 'firebase';
+                                setConnectionUI('live', 'Cloud Sync Ready');
+                                addDiagLog('ok', `Firebase Cloud Sync ready (uid: ${auth.currentUser.uid.slice(0, 8)}...)`);
+                                return 'firebase';
+                            }
+                        } else {
+                            addDiagLog('warn', 'No __firebase_config found. Switching to PeerJS WebRTC P2P...');
+                        }
+                    } catch (err) {
+                        addDiagLog('warn', `Firebase unavailable (${err.message}). Falling back to PeerJS P2P...`);
+                    }
+
+                    // ENGINE B: Automatic Cross-Network Fallback (PeerJS WebRTC P2P)
+                    try {
+                        addDiagLog('info', 'Loading PeerJS WebRTC engine...');
+                        await loadScriptDynamic('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 7000);
+                        if (typeof window.Peer === 'function') {
+                            p2p.scriptLoaded = true;
+                            activeEngine = 'peerjs';
+                            setConnectionUI('p2p', 'Live P2P Ready');
+                            addDiagLog('ok', 'PeerJS WebRTC P2P engine ready for cross-network rooms.');
+                            return 'peerjs';
+                        }
+                        throw new Error('window.Peer not available after script load');
+                    } catch (err) {
+                        addDiagLog('error', `PeerJS fallback failed: ${err.message}`);
+                        activeEngine = 'none';
+                        setConnectionUI('local', 'Offline / Pass & Play');
+                        return 'none';
+                    }
+                })();
+                return engineInitPromise;
+            }
+
+            // =====================================================================
+            // 4. HELPERS (ROOM CODE, DECK, CLIPBOARD, VIEWS, MODALS)
+            // =====================================================================
+            function generateRoomCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = '';
+                for (let i = 0; i < 4; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+
+            function buildDeck(count) {
+                const pool = [...DILEMMAS];
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                return pool.slice(0, count).map(d => d.id);
+            }
+
+            function getFbRoomRef(code) {
+                return fb.mod.doc(fb.db, 'artifacts', appId, 'public', 'data', 'moral_crossroads_rooms', code);
+            }
+
+            function switchView(viewId) {
+                ['view-landing', 'view-lobby', 'view-privacy-cover', 'view-game', 'view-summary'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                const target = document.getElementById(viewId);
+                if (target) target.classList.remove('hidden');
+
+                const codeBtn = document.getElementById('btn-header-code');
+                if (viewId === 'view-landing') {
+                    codeBtn.classList.add('hidden');
+                    codeBtn.classList.remove('flex');
+                } else {
+                    codeBtn.classList.remove('hidden');
+                    codeBtn.classList.add('flex');
+                    document.getElementById('header-room-code').textContent = state.roomCode || 'LOCAL';
+                }
+            }
+
+            function copyTextMobileSafe(text, successMsg) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) {
+                        showToast(successMsg, 'success');
+                        return;
+                    }
+                } catch (_) {}
+                showToast(`Copy manually: ${text}`, 'info');
+            }
+
+            function copyRoomCode() {
+                if (!state.roomCode || state.mode === 'local') return;
+                copyTextMobileSafe(state.roomCode, `Copied Room Code: ${state.roomCode}`);
+            }
+
+            function copyInviteLink() {
+                if (!state.roomCode || state.mode === 'local') return;
+                const url = new URL(window.location.href);
+                url.searchParams.set('room', state.roomCode);
+                copyTextMobileSafe(url.toString(), `Invite link copied for room ${state.roomCode}!`);
+            }
+
+            function openConfirmModal(title, body, onConfirm) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-body').textContent = body;
+                state.modalCallback = onConfirm;
+                document.getElementById('custom-modal').classList.remove('hidden');
+            }
+
+            function closeConfirmModal() {
+                document.getElementById('custom-modal').classList.add('hidden');
+                state.modalCallback = null;
+            }
+
+            function cleanupNetwork() {
+                if (state.unsubscribeFb) {
+                    state.unsubscribeFb();
+                    state.unsubscribeFb = null;
+                }
+                if (p2p.hostConn) {
+                    try { p2p.hostConn.close(); } catch (_) {}
+                    p2p.hostConn = null;
+                }
+                Object.values(p2p.guestConns).forEach(c => { try { c.close(); } catch (_) {} });
+                p2p.guestConns = {};
+                if (p2p.peer) {
+                    try { p2p.peer.destroy(); } catch (_) {}
+                    p2p.peer = null;
+                }
+                stopTurnTimer();
+            }
+
+            function leaveToHome() {
+                cleanupNetwork();
+                state.roomCode = null;
+                state.roomData = null;
+                state.selectedOptionId = null;
+                state.selectedTag = null;
+                state.botVotePendingRound = -1;
+                switchView('view-landing');
+            }
+
+            // =====================================================================
+            // 5. PEERJS P2P HOST & GUEST HANDLERS (ENGINE B)
+            // =====================================================================
+            const P2P_CONFIG = {
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' }
+                    ]
+                }
+            };
+
+            function p2pBroadcastState() {
+                if (!state.isHost || !state.roomData) return;
+                const payload = { type: 'STATE', data: state.roomData };
+                Object.values(p2p.guestConns).forEach(conn => {
+                    if (conn && conn.open) {
+                        try { conn.send(payload); } catch (e) { addDiagLog('warn', 'P2P send failed: ' + e.message); }
+                    }
+                });
+            }
+
+            function p2pHostHandleMessage(conn, msg) {
+                if (!msg || !state.roomData) return;
+                const data = state.roomData;
+
+                if (msg.type === 'JOIN') {
+                    const exists = data.players.some(p => p.id === msg.player.id);
+                    if (!exists) {
+                        if (data.players.length >= 4) {
+                            conn.send({ type: 'ERROR', message: 'Room is full (4/4 players).' });
+                            return;
+                        }
+                        data.players.push({ id: msg.player.id, name: msg.player.name, isBot: false });
+                        addDiagLog('ok', `P2P guest joined: ${msg.player.name}`);
+                    }
+                    data.updatedAt = Date.now();
+                    p2pBroadcastState();
+                    renderFromState();
+                } else if (msg.type === 'VOTE') {
+                    const r = data.currentRound;
+                    if (data.status !== 'playing' || msg.round !== r) return;
+                    if (!data.answers[r]) data.answers[r] = {};
+                    data.answers[r][msg.playerId] = msg.payload;
+                    const allVoted = data.players.every(p => Boolean(data.answers[r][p.id]));
+                    if (allVoted) data.status = 'reveal';
+                    data.updatedAt = Date.now();
+                    p2pBroadcastState();
+                    renderFromState();
+                } else if (msg.type === 'REACTION') {
+                    data.reactions = [...(data.reactions || []), msg.reaction];
+                    data.updatedAt = Date.now();
+                    p2pBroadcastState();
+                    renderFromState();
+                }
+            }
+
+            function createPeerHost(code, roomDoc) {
+                return new Promise((resolve, reject) => {
+                    const peerId = `moralx-room-${code}`;
+                    addDiagLog('info', `Registering P2P host: ${peerId}`);
+                    const peer = new window.Peer(peerId, P2P_CONFIG);
+                    const timer = setTimeout(() => {
+                        try { peer.destroy(); } catch (_) {}
+                        reject(new Error('P2P signaling server timed out (8s)'));
+                    }, 8000);
+
+                    peer.on('open', () => {
+                        clearTimeout(timer);
+                        p2p.peer = peer;
+                        state.roomData = roomDoc;
+                        addDiagLog('ok', `P2P host open at ${peerId}`);
+                        resolve();
+                    });
+
+                    peer.on('connection', (conn) => {
+                        p2p.guestConns[conn.peer] = conn;
+                        conn.on('data', (msg) => p2pHostHandleMessage(conn, msg));
+                        conn.on('close', () => { delete p2p.guestConns[conn.peer]; });
+                    });
+
+                    peer.on('error', (err) => {
+                        clearTimeout(timer);
+                        addDiagLog('error', `P2P host error: ${err.type || err.message}`);
+                        reject(err);
+                    });
+                });
+            }
+
+            function joinPeerGuest(code, playerName) {
+                return new Promise((resolve, reject) => {
+                    const hostPeerId = `moralx-room-${code}`;
+                    addDiagLog('info', `Connecting P2P guest to ${hostPeerId}...`);
+                    const peer = new window.Peer(undefined, P2P_CONFIG);
+                    const timer = setTimeout(() => {
+                        try { peer.destroy(); } catch (_) {}
+                        reject(new Error('Could not reach room host (8s timeout). Check code.'));
+                    }, 8000);
+
+                    peer.on('open', () => {
+                        const conn = peer.connect(hostPeerId, { reliable: true });
+                        conn.on('open', () => {
+                            clearTimeout(timer);
+                            p2p.peer = peer;
+                            p2p.hostConn = conn;
+                            conn.send({
+                                type: 'JOIN',
+                                player: { id: state.playerId, name: playerName }
+                            });
+                            addDiagLog('ok', `Connected to P2P room ${code}`);
+                            resolve();
+                        });
+                        conn.on('data', (msg) => {
+                            if (msg.type === 'STATE') {
+                                state.roomData = msg.data;
+                                state.isHost = msg.data.hostId === state.playerId;
+                                renderFromState();
+                            } else if (msg.type === 'ERROR') {
+                                showToast(msg.message, 'error');
+                            }
+                        });
+                        conn.on('close', () => {
+                            showToast('Disconnected from host.', 'error');
+                        });
+                        conn.on('error', (err) => {
+                            clearTimeout(timer);
+                            reject(err);
+                        });
+                    });
+
+                    peer.on('error', (err) => {
+                        clearTimeout(timer);
+                        reject(err);
+                    });
+                });
+            }
+
+            // =====================================================================
+            // 6. CREATE & JOIN ROOM ACTIONS (UNIFIED DUAL-ENGINE)
+            // =====================================================================
+            async function createOnlineRoom() {
+                const nameInput = document.getElementById('player-name-input');
+                const nameHint = document.getElementById('name-hint');
+                const btn = document.getElementById('btn-create-room');
+                const lbl = document.getElementById('btn-create-label');
+                const spn = document.getElementById('btn-create-spinner');
+
+                let hostName = nameInput.value.trim();
+                if (!hostName) {
+                    hostName = 'Player 1';
+                    nameInput.value = hostName;
+                    nameHint.classList.remove('hidden');
+                } else {
+                    nameHint.classList.add('hidden');
+                }
+
+                btn.disabled = true;
+                spn.classList.remove('hidden');
+                lbl.textContent = 'Creating Room...';
+
+                try {
+                    const engine = await initOnlineEngine(false);
+                    if (engine === 'none') {
+                        showToast('No internet/cloud engine available. Starting Pass & Play instead!', 'error');
+                        startLocalPassAndPlay();
+                        return;
+                    }
+
+                    cleanupNetwork();
+                    const code = generateRoomCode();
+                    const rounds = 5;
+                    const roomDoc = {
+                        roomCode: code,
+                        status: 'lobby',
+                        hostId: state.playerId,
+                        settings: { rounds, timerSec: 0 },
+                        deck: buildDeck(rounds),
+                        currentRound: 0,
+                        players: [{ id: state.playerId, name: hostName, isBot: false }],
+                        answers: {},
+                        reactions: [],
+                        updatedAt: Date.now()
+                    };
+
+                    if (engine === 'firebase') {
+                        await fb.mod.setDoc(getFbRoomRef(code), roomDoc);
+                        state.mode = 'online';
+                        state.roomCode = code;
+                        state.isHost = true;
+                        subscribeFbRoom(code);
+                    } else if (engine === 'peerjs') {
+                        await createPeerHost(code, roomDoc);
+                        state.mode = 'online';
+                        state.roomCode = code;
+                        state.isHost = true;
+                        renderFromState();
+                    }
+
+                    switchView('view-lobby');
+                    showToast(`Room ${code} created! Share it with 1–3 friends.`, 'success');
+                } catch (err) {
+                    addDiagLog('error', `Create room failed: ${err.message}`);
+                    showToast(`Could not create room: ${err.message}`, 'error');
+                } finally {
+                    btn.disabled = false;
+                    spn.classList.add('hidden');
+                    lbl.textContent = 'Create Online Room (Generate Code)';
+                }
+            }
+
+            async function joinOnlineRoom() {
+                const nameInput = document.getElementById('player-name-input');
+                const codeInput = document.getElementById('join-code-input');
+                const btn = document.getElementById('btn-join-room');
+                const lbl = document.getElementById('btn-join-label');
+                const spn = document.getElementById('btn-join-spinner');
+
+                const code = codeInput.value.trim().toUpperCase();
+                if (code.length !== 4) {
+                    showToast('Enter a valid 4-character room code.', 'error');
+                    codeInput.focus();
+                    return;
+                }
+
+                const playerName = nameInput.value.trim() || 'Guest';
+
+                btn.disabled = true;
+                spn.classList.remove('hidden');
+                lbl.textContent = 'Joining...';
+
+                try {
+                    const engine = await initOnlineEngine(false);
+                    if (engine === 'none') {
+                        showToast('Offline: cannot join online room. Try Pass & Play!', 'error');
+                        return;
+                    }
+
+                    cleanupNetwork();
+
+                    if (engine === 'firebase') {
+                        const ref = getFbRoomRef(code);
+                        const snap = await fb.mod.getDoc(ref);
+                        if (!snap.exists()) {
+                            showToast(`Room "${code}" not found. Check the code.`, 'error');
+                            return;
+                        }
+                        const data = snap.data();
+                        const exists = data.players.some(p => p.id === state.playerId);
+                        if (!exists) {
+                            if (data.players.length >= 4) {
+                                showToast('Room is already full (4/4 players).', 'error');
+                                return;
+                            }
+                            const updated = [...data.players, { id: state.playerId, name: playerName, isBot: false }];
+                            await fb.mod.updateDoc(ref, { players: updated, updatedAt: Date.now() });
+                        }
+                        state.mode = 'online';
+                        state.roomCode = code;
+                        state.isHost = data.hostId === state.playerId;
+                        subscribeFbRoom(code);
+                        switchView('view-lobby');
+                        showToast(`Joined room ${code}!`, 'success');
+                    } else if (engine === 'peerjs') {
+                        await joinPeerGuest(code, playerName);
+                        state.mode = 'online';
+                        state.roomCode = code;
+                        state.isHost = false;
+                        switchView('view-lobby');
+                        showToast(`Joined P2P room ${code}!`, 'success');
+                    }
+                } catch (err) {
+                    addDiagLog('error', `Join room failed: ${err.message}`);
+                    showToast(`Join failed: ${err.message}`, 'error');
+                } finally {
+                    btn.disabled = false;
+                    spn.classList.add('hidden');
+                    lbl.textContent = 'Join Room';
+                }
+            }
+
+            function subscribeFbRoom(code) {
+                if (state.unsubscribeFb) state.unsubscribeFb();
+                state.unsubscribeFb = fb.mod.onSnapshot(
+                    getFbRoomRef(code),
+                    (snap) => {
+                        if (!snap.exists()) return;
+                        state.roomData = snap.data();
+                        state.isHost = state.roomData.hostId === state.playerId;
+                        renderFromState();
+                        maybeTriggerBotVotes(state.roomData);
+                    },
+                    (err) => {
+                        addDiagLog('error', `Firestore snapshot error: ${err.message}`);
+                        showToast(`Sync error: ${err.message}`, 'error');
+                    }
+                );
+            }
+
+            async function commitHostState(patch) {
+                if (!state.roomData) return;
+                Object.assign(state.roomData, patch, { updatedAt: Date.now() });
+
+                if (state.mode === 'local') {
+                    renderFromState();
+                } else if (activeEngine === 'firebase') {
+                    await fb.mod.updateDoc(getFbRoomRef(state.roomCode), { ...patch, updatedAt: Date.now() });
+                } else if (activeEngine === 'peerjs') {
+                    p2pBroadcastState();
+                    renderFromState();
+                    maybeTriggerBotVotes(state.roomData);
+                }
+            }
+
+            // =====================================================================
+            // 7. LOCAL PASS & PLAY (2 TO 4 PLAYERS)
+            // =====================================================================
+            function startLocalPassAndPlay() {
+                cleanupNetwork();
+                state.mode = 'local';
+                state.roomCode = 'LOCAL';
+                state.isHost = true;
+                state.localTurnIndex = 0;
+                state.selectedOptionId = null;
+                state.selectedTag = null;
+                const count = state.localPlayerCount || 3;
+                const players = [];
+                for (let i = 1; i <= count; i++) {
+                    players.push({ id: `p${i}`, name: `Player ${i}`, isBot: false });
+                }
+                state.roomData = {
+                    roomCode: 'LOCAL',
+                    status: 'lobby',
+                    hostId: 'p1',
+                    settings: { rounds: 5, timerSec: 0 },
+                    deck: buildDeck(5),
+                    currentRound: 0,
+                    players,
+                    answers: {},
+                    reactions: []
+                };
+                switchView('view-lobby');
+                renderFromState();
+            }
+
+            function setLocalPlayerCount(count) {
+                state.localPlayerCount = count;
+                const players = [];
+                for (let i = 1; i <= count; i++) {
+                    const existing = state.roomData.players[i - 1];
+                    players.push({ id: `p${i}`, name: existing ? existing.name : `Player ${i}`, isBot: false });
+                }
+                state.roomData.players = players;
+                renderLobby(state.roomData);
+            }
+
+            // =====================================================================
+            // 8. LOBBY RENDER & BOTS
+            // =====================================================================
+            async function addBotToLobby() {
+                const data = state.roomData;
+                if (!data || !state.isHost || data.players.length >= 4) return;
+                const bot = {
+                    id: `bot_${Date.now()}_${data.players.length}`,
+                    name: BOT_NAMES[data.players.length % BOT_NAMES.length],
+                    isBot: true
+                };
+                try {
+                    await commitHostState({ players: [...data.players, bot] });
+                    showToast(`${bot.name} joined!`, 'info');
+                } catch (err) {
+                    showToast(`Bot add failed: ${err.message}`, 'error');
+                }
+            }
+
+            async function removeBotFromLobby(botId) {
+                const data = state.roomData;
+                if (!data || !state.isHost) return;
+                try {
+                    await commitHostState({ players: data.players.filter(p => p.id !== botId) });
+                } catch (err) {
+                    showToast(`Bot remove failed: ${err.message}`, 'error');
+                }
+            }
+
+            async function updateLobbySettings() {
+                const rounds = parseInt(document.getElementById('select-rounds').value, 10);
+                const timerSec = parseInt(document.getElementById('select-timer').value, 10);
+                try {
+                    await commitHostState({
+                        settings: { rounds, timerSec },
+                        deck: buildDeck(rounds)
+                    });
+                } catch (err) {
+                    showToast(`Settings error: ${err.message}`, 'error');
+                }
+            }
+
+            async function startGame() {
+                const data = state.roomData;
+                if (!data || data.players.length < 2) {
+                    showToast('Need at least 2 players to start.', 'error');
+                    return;
+                }
+                if (state.mode === 'local') {
+                    data.players.forEach((p, idx) => {
+                        const inp = document.getElementById(`local-name-${idx}`);
+                        if (inp && inp.value.trim()) p.name = inp.value.trim();
+                    });
+                    data.status = 'playing';
+                    data.currentRound = 0;
+                    data.answers = {};
+                    data.reactions = [];
+                    state.localTurnIndex = 0;
+                    state.selectedOptionId = null;
+                    state.selectedTag = null;
+                    showLocalPrivacyCover();
+                } else if (state.isHost) {
+                    state.botVotePendingRound = -1;
+                    try {
+                        await commitHostState({
+                            status: 'playing',
+                            currentRound: 0,
+                            answers: {},
+                            reactions: []
+                        });
+                    } catch (err) {
+                        showToast(`Start failed: ${err.message}`, 'error');
+                    }
+                }
+            }
+
+            function renderLobby(data) {
+                const codeCard = document.getElementById('lobby-code-card');
+                const localBar = document.getElementById('local-count-bar');
+                const badge = document.getElementById('lobby-engine-badge');
+
+                if (state.mode === 'local') {
+                    codeCard.classList.add('hidden');
+                    localBar.classList.remove('hidden');
+                    badge.textContent = 'Pass & Play (1 Screen)';
+                    document.querySelectorAll('#local-count-buttons button').forEach(b => {
+                        const active = parseInt(b.dataset.localCount, 10) === data.players.length;
+                        b.className = active
+                            ? 'px-4 py-2 min-h-[44px] rounded-xl border border-amberaccent bg-amberaccent/20 text-xs font-bold text-amberaccent'
+                            : 'px-4 py-2 min-h-[44px] rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-ivory';
+                    });
+                } else {
+                    codeCard.classList.remove('hidden');
+                    localBar.classList.add('hidden');
+                    badge.textContent = activeEngine === 'firebase' ? 'Live Cloud Sync Room' : 'Live Cross-Network P2P Room';
+                    document.getElementById('lobby-room-code').textContent = data.roomCode;
+                }
+
+                const container = document.getElementById('lobby-slots-container');
+                container.innerHTML = '';
+                for (let i = 0; i < 4; i++) {
+                    const p = data.players[i];
+                    const color = PLAYER_COLORS[i];
+                    const card = document.createElement('div');
+                    if (p) {
+                        const isHostSlot = p.id === data.hostId;
+                        card.className = `card-panel rounded-2xl p-4 flex flex-col items-center text-center gap-2 border-t-4 ${color.border}`;
+                        card.innerHTML = `
+                            <div class="w-11 h-11 rounded-full ${color.bg} text-obsidian font-extrabold text-base flex items-center justify-center shadow">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+                            ${state.mode === 'local'
+                                ? `<input id="local-name-${i}" type="text" maxlength="16" value="${escapeHtml(p.name)}" class="w-full text-center bg-obsidian border border-slateborder rounded-lg px-2 py-1.5 text-xs font-semibold text-ivory">`
+                                : `<div class="font-bold text-ivory text-xs sm:text-sm truncate w-full">${escapeHtml(p.name)}</div>`
+                            }
+                            <div class="flex items-center gap-1 flex-wrap justify-center">
+                                ${isHostSlot ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amberaccent/20 text-amberaccent font-bold">Host</span>' : ''}
+                                ${p.isBot ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">AI Bot</span>` : ''}
+                                ${p.isBot && state.isHost ? `<button type="button" data-remove-bot="${p.id}" class="text-[10px] px-2 py-0.5 rounded-full bg-crimsonaccent/20 text-rose-300 font-bold">✕</button>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        card.className = 'card-panel rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 border border-dashed border-slateborder opacity-60 min-h-[130px]';
+                        card.innerHTML = `
+                            <div class="w-9 h-9 rounded-full bg-white/5 border border-dashed border-slateborder flex items-center justify-center text-muted text-xs">?</div>
+                            <span class="text-xs text-muted">Slot ${i + 1}</span>
+                            <span class="text-[10px] text-muted/70">${i < 2 ? 'Required' : 'Optional'}</span>
+                        `;
+                    }
+                    container.appendChild(card);
+                }
+
+                const isHost = state.mode === 'local' || state.isHost;
+                document.getElementById('select-rounds').value = String(data.settings.rounds);
+                document.getElementById('select-timer').value = String(data.settings.timerSec || 0);
+                document.getElementById('select-rounds').disabled = !isHost;
+                document.getElementById('select-timer').disabled = !isHost;
+
+                const addBotBtn = document.getElementById('btn-add-bot');
+                if (state.mode === 'online' && state.isHost && data.players.length < 4) {
+                    addBotBtn.classList.remove('hidden');
+                } else {
+                    addBotBtn.classList.add('hidden');
+                }
+
+                const startBtn = document.getElementById('btn-start-game');
+                const statusTxt = document.getElementById('lobby-status-text');
+                const count = data.players.length;
+                if (count >= 2) {
+                    startBtn.textContent = `Start Game (${count} Players)`;
+                    startBtn.disabled = !isHost;
+                    statusTxt.textContent = isHost ? 'Ready to start! You can also wait for up to 4 players.' : 'Waiting for host to start...';
+                } else {
+                    startBtn.textContent = 'Start Game (Need 2+ Players)';
+                    startBtn.disabled = true;
+                    statusTxt.textContent = 'Waiting for at least 1 more player (or add an AI Bot to test)...';
+                }
+            }
+
+            // =====================================================================
+            // 9. GAMEPLAY, TIMER, AI BOTS, REVEAL & REACTIONS
+            // =====================================================================
+            function showLocalPrivacyCover() {
+                const p = state.roomData.players[state.localTurnIndex];
+                document.getElementById('privacy-player-name').textContent = p ? p.name : 'Next Player';
+                switchView('view-privacy-cover');
+            }
+
+            function stopTurnTimer() {
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                    state.timerInterval = null;
+                }
+            }
+
+            function syncTurnTimer(data) {
+                const pill = document.getElementById('game-timer-pill');
+                const timerSec = data.settings?.timerSec || 0;
+                if (data.status !== 'playing' || timerSec <= 0 || state.mode === 'local') {
+                    stopTurnTimer();
+                    pill.classList.add('hidden');
+                    return;
+                }
+                pill.classList.remove('hidden');
+                if (!state.timerInterval) {
+                    state.timerRemaining = timerSec;
+                    pill.textContent = `${state.timerRemaining}s`;
+                    state.timerInterval = setInterval(() => {
+                        state.timerRemaining--;
+                        pill.textContent = `${Math.max(0, state.timerRemaining)}s`;
+                        if (state.timerRemaining <= 0) {
+                            stopTurnTimer();
+                            if (state.isHost && state.roomData && state.roomData.status === 'playing') {
+                                commitHostState({ status: 'reveal' }).catch(() => {});
+                            }
+                        }
+                    }, 1000);
+                }
+            }
+
+            function maybeTriggerBotVotes(data) {
+                if (state.mode !== 'online' || !state.isHost || data.status !== 'playing') return;
+                const r = data.currentRound;
+                const roundAnswers = (data.answers && data.answers[r]) || {};
+                const botsNeeded = data.players.filter(p => p.isBot && !roundAnswers[p.id]);
+                if (botsNeeded.length === 0 || state.botVotePendingRound === r) return;
+
+                state.botVotePendingRound = r;
+                setTimeout(async () => {
+                    try {
+                        const latest = state.roomData;
+                        if (!latest || latest.status !== 'playing' || latest.currentRound !== r) return;
+                        const answers = { ...(latest.answers || {}) };
+                        if (!answers[r]) answers[r] = {};
+                        const opts = ['A', 'B', 'C'];
+                        const tags = ['Selfless', 'Ruthless', 'Pragmatic', 'Emotional', 'Principled'];
+                        const notes = ['Tough call, had to pick one.', 'Principles over panic.', 'Pure logic here.', 'Could not live with the other options.'];
+
+                        latest.players.forEach(p => {
+                            if (p.isBot && !answers[r][p.id]) {
+                                answers[r][p.id] = {
+                                    optionId: opts[Math.floor(Math.random() * opts.length)],
+                                    tag: tags[Math.floor(Math.random() * tags.length)],
+                                    note: notes[Math.floor(Math.random() * notes.length)]
+                                };
+                            }
+                        });
+                        const allVoted = latest.players.every(p => Boolean(answers[r][p.id]));
+                        await commitHostState({ answers, status: allVoted ? 'reveal' : 'playing' });
+                    } catch (err) {
+                        addDiagLog('warn', 'Bot vote error: ' + err.message);
+                    }
+                }, 1100);
+            }
+
+            function renderFromState() {
+                const data = state.roomData;
+                if (!data) return;
+                if (data.status === 'lobby') {
+                    stopTurnTimer();
+                    switchView('view-lobby');
+                    renderLobby(data);
+                } else if (data.status === 'playing' || data.status === 'reveal') {
+                    switchView('view-game');
+                    renderGame(data);
+                } else if (data.status === 'summary') {
+                    stopTurnTimer();
+                    switchView('view-summary');
+                    renderSummary(data);
+                }
+            }
+
+            function renderGame(data) {
+                const r = data.currentRound;
+                const total = data.deck.length;
+                const dilemma = DILEMMAS.find(d => d.id === data.deck[r]) || DILEMMAS[0];
+                const roundAnswers = (data.answers && data.answers[r]) || {};
+
+                document.getElementById('game-round-pill').textContent = `ROUND ${r + 1} / ${total}`;
+                document.getElementById('game-category-pill').textContent = dilemma.theme;
+                document.getElementById('scenario-title').textContent = dilemma.title;
+                document.getElementById('scenario-desc').textContent = dilemma.description;
+
+                syncTurnTimer(data);
+
+                // Player lock-in status pills
+                document.getElementById('game-player-status-bar').innerHTML = data.players.map((p, idx) => {
+                    const locked = Boolean(roundAnswers[p.id]);
+                    const c = PLAYER_COLORS[idx];
+                    return `
+                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${locked ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slatecard border-slateborder text-muted'}">
+                            <span class="w-2 h-2 rounded-full ${c.bg}"></span>
+                            <span class="font-semibold">${escapeHtml(p.name)}</span>
+                            <span>${locked ? '✓' : '…'}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const phaseVoting = document.getElementById('phase-voting');
+                const phaseReveal = document.getElementById('phase-reveal');
+
+                if (data.status === 'playing') {
+                    phaseVoting.classList.remove('hidden');
+                    phaseReveal.classList.add('hidden');
+                    state.lastReactionCount = 0;
+
+                    const activePid = state.mode === 'local' ? data.players[state.localTurnIndex].id : state.playerId;
+                    const saved = roundAnswers[activePid];
+                    const already = Boolean(saved);
+
+                    document.getElementById('options-container').innerHTML = dilemma.options.map(opt => {
+                        const sel = already ? saved.optionId === opt.id : state.selectedOptionId === opt.id;
+                        return `
+                            <button type="button" data-option-id="${opt.id}" ${already ? 'disabled' : ''} class="choice-card text-left w-full p-4 sm:p-5 min-h-[76px] rounded-2xl card-panel border ${sel ? 'selected' : 'border-slateborder'} flex items-start gap-3.5 disabled:opacity-60">
+                                <span class="w-9 h-9 rounded-xl ${sel ? 'bg-amberaccent text-obsidian' : 'bg-white/10 text-ivory'} font-serif font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">${opt.id}</span>
+                                <div class="space-y-1">
+                                    <div class="font-bold text-ivory text-sm sm:text-base">${escapeHtml(opt.title)}</div>
+                                    <div class="text-xs text-muted leading-relaxed"><span class="text-crimsonaccent/90 font-semibold">Hidden Cost:</span> ${escapeHtml(opt.cost)}</div>
+                                </div>
+                            </button>
+                        `;
+                    }).join('');
+
+                    const activeTag = already ? saved.tag : state.selectedTag;
+                    document.querySelectorAll('#rationale-tag-container .tag-btn').forEach(b => {
+                        b.disabled = already;
+                        b.classList.toggle('selected', b.dataset.tag === activeTag);
+                    });
+
+                    const noteInp = document.getElementById('defense-note-input');
+                    noteInp.disabled = already;
+                    if (already) noteInp.value = saved.note || '';
+
+                    const lockBtn = document.getElementById('btn-lock-choice');
+                    const helper = document.getElementById('voting-helper-text');
+                    if (already) {
+                        lockBtn.disabled = true;
+                        lockBtn.textContent = 'Choice Locked In';
+                        helper.textContent = 'Waiting for remaining players to lock in...';
+                    } else {
+                        lockBtn.disabled = !state.selectedOptionId;
+                        lockBtn.textContent = 'Lock In Choice';
+                        helper.textContent = state.mode === 'local'
+                            ? `${data.players[state.localTurnIndex].name}'s private vote.`
+                            : 'Your choice stays hidden until everyone locks in.';
+                    }
+                } else if (data.status === 'reveal') {
+                    stopTurnTimer();
+                    phaseVoting.classList.add('hidden');
+                    phaseReveal.classList.remove('hidden');
+
+                    // Dynamic Group Verdict for 2, 3, or 4 players
+                    const picks = data.players.map(p => roundAnswers[p.id]?.optionId).filter(Boolean);
+                    const counts = {};
+                    picks.forEach(pk => { counts[pk] = (counts[pk] || 0) + 1; });
+                    const vals = Object.values(counts).sort((a, b) => b - a);
+                    const maxC = vals[0] || 0;
+                    const n = data.players.length;
+
+                    const banner = document.getElementById('verdict-banner');
+                    const vTag = document.getElementById('verdict-tag');
+                    const vTitle = document.getElementById('verdict-title');
+                    const vSub = document.getElementById('verdict-subtitle');
+
+                    if (maxC === n && n > 0) {
+                        banner.className = 'rounded-2xl p-5 text-center border border-emerald-500/40 bg-emerald-500/10 animate-slide-up';
+                        vTag.className = 'text-xs uppercase tracking-[0.22em] font-bold mb-1 text-emerald-400';
+                        vTitle.textContent = 'Unanimous Consensus';
+                        vSub.textContent = `All ${n} players stood together on the exact same choice.`;
+                    } else if (maxC === n - 1 && n >= 3) {
+                        banner.className = 'rounded-2xl p-5 text-center border border-amberaccent/50 bg-amberaccent/10 animate-slide-up';
+                        vTag.className = 'text-xs uppercase tracking-[0.22em] font-bold mb-1 text-amberaccent';
+                        vTitle.textContent = `The Lone Wolf (${maxC} vs 1)`;
+                        vSub.textContent = 'One player defied the rest of the group.';
+                    } else if (vals.length === 2 && vals[0] === vals[1]) {
+                        banner.className = 'rounded-2xl p-5 text-center border border-crimsonaccent/50 bg-crimsonaccent/10 animate-slide-up';
+                        vTag.className = 'text-xs uppercase tracking-[0.22em] font-bold mb-1 text-rose-400';
+                        vTitle.textContent = `Deadlocked Split (${vals[0]}-${vals[1]})`;
+                        vSub.textContent = 'Evenly divided right down the middle.';
+                    } else {
+                        banner.className = 'rounded-2xl p-5 text-center border border-crimsonaccent/50 bg-crimsonaccent/10 animate-slide-up';
+                        vTag.className = 'text-xs uppercase tracking-[0.22em] font-bold mb-1 text-rose-400';
+                        vTitle.textContent = 'Total Chaos (Fractured)';
+                        vSub.textContent = 'No consensus—every moral compass pointed differently.';
+                    }
+
+                    // Side-by-side reveal cards
+                    document.getElementById('reveal-cards-container').innerHTML = data.players.map((p, idx) => {
+                        const ans = roundAnswers[p.id] || {};
+                        const opt = dilemma.options.find(o => o.id === ans.optionId) || { id: '—', title: 'Timed Out / No Vote', cost: '' };
+                        const isLone = (maxC === n - 1 && n >= 3 && counts[ans.optionId] === 1);
+                        const c = PLAYER_COLORS[idx];
+                        return `
+                            <div class="card-panel rounded-2xl p-4 border-t-4 ${c.border} ${isLone ? 'ring-1 ring-amberaccent' : ''} space-y-3 animate-slide-up">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="w-8 h-8 rounded-full ${c.bg} text-obsidian font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>
+                                        <span class="font-bold text-sm text-ivory truncate">${escapeHtml(p.name)}</span>
+                                    </div>
+                                    ${isLone ? '<span class="text-[10px] uppercase px-2 py-0.5 rounded-full bg-amberaccent/20 text-amberaccent font-bold">Lone Wolf</span>' : ''}
+                                </div>
+                                <div class="bg-obsidian/80 rounded-xl p-3 border border-slateborder space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-mono font-bold text-amberaccent">OPTION ${opt.id}</span>
+                                        ${ans.tag ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-ivory font-semibold">${escapeHtml(ans.tag)}</span>` : ''}
+                                    </div>
+                                    <div class="font-bold text-ivory text-sm">${escapeHtml(opt.title)}</div>
+                                    ${ans.note ? `<p class="text-xs text-amber-200/90 italic pt-1">"${escapeHtml(ans.note)}"</p>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Reactions counters & feed
+                    const roundReactions = (data.reactions || []).filter(rx => rx.round === r);
+                    const emojiCounts = { '😱': 0, '🤝': 0, '💀': 0, '🧠': 0, '🔥': 0, '⚖️': 0 };
+                    roundReactions.forEach(rx => {
+                        if (emojiCounts[rx.emoji] !== undefined) emojiCounts[rx.emoji]++;
+                    });
+                    Object.entries(emojiCounts).forEach(([em, cnt]) => {
+                        const el = document.querySelector(`[data-count-for="${em}"]`);
+                        if (el) el.textContent = String(cnt);
+                    });
+
+                    if (roundReactions.length > state.lastReactionCount) {
+                        const newest = roundReactions[roundReactions.length - 1];
+                        spawnFloatingReaction(newest.emoji);
+                        state.lastReactionCount = roundReactions.length;
+                    }
+
+                    document.getElementById('reaction-feed').innerHTML = roundReactions.slice(-8).map(rx => `
+                        <span class="px-2.5 py-1 rounded-full bg-obsidian border border-slateborder text-xs text-ivory/90">
+                            <strong class="text-amberaccent">${escapeHtml(rx.senderName)}:</strong> ${rx.emoji}
+                        </span>
+                    `).join('');
+
+                    const nextBtn = document.getElementById('btn-next-round');
+                    const nextHelper = document.getElementById('next-round-helper');
+                    const isLast = r + 1 >= total;
+                    nextBtn.textContent = isLast ? 'View Moral Alignment Report' : 'Next Dilemma';
+                    const canAdvance = state.mode === 'local' || state.isHost;
+                    nextBtn.disabled = !canAdvance;
+                    nextHelper.classList.toggle('hidden', canAdvance);
+                }
+            }
+
+            function spawnFloatingReaction(emoji) {
+                const layer = document.getElementById('floating-reactions-layer');
+                if (!layer) return;
+                const b = document.createElement('div');
+                b.className = 'text-3xl animate-float-up';
+                b.textContent = emoji;
+                layer.appendChild(b);
+                setTimeout(() => b.remove(), 1800);
+            }
+
+            async function submitChoice() {
+                if (!state.selectedOptionId || !state.roomData) return;
+                const data = state.roomData;
+                const r = data.currentRound;
+                const noteInp = document.getElementById('defense-note-input');
+                const payload = {
+                    optionId: state.selectedOptionId,
+                    tag: state.selectedTag || null,
+                    note: noteInp ? noteInp.value.trim().slice(0, 80) : ''
+                };
+
+                state.selectedOptionId = null;
+                state.selectedTag = null;
+                if (noteInp) noteInp.value = '';
+
+                if (state.mode === 'local') {
+                    const p = data.players[state.localTurnIndex];
+                    if (!data.answers[r]) data.answers[r] = {};
+                    data.answers[r][p.id] = payload;
+                    if (state.localTurnIndex < data.players.length - 1) {
+                        state.localTurnIndex++;
+                        showLocalPrivacyCover();
+                    } else {
+                        data.status = 'reveal';
+                        state.localTurnIndex = 0;
+                        renderFromState();
+                    }
+                } else if (activeEngine === 'firebase') {
+                    try {
+                        const answers = { ...(data.answers || {}) };
+                        if (!answers[r]) answers[r] = {};
+                        answers[r][state.playerId] = payload;
+                        const allVoted = data.players.every(p => Boolean(answers[r][p.id]));
+                        await fb.mod.updateDoc(getFbRoomRef(state.roomCode), {
+                            answers,
+                            status: allVoted ? 'reveal' : 'playing',
+                            updatedAt: Date.now()
+                        });
+                    } catch (err) {
+                        showToast(`Vote failed: ${err.message}`, 'error');
+                    }
+                } else if (activeEngine === 'peerjs') {
+                    if (state.isHost) {
+                        const answers = { ...(data.answers || {}) };
+                        if (!answers[r]) answers[r] = {};
+                        answers[r][state.playerId] = payload;
+                        const allVoted = data.players.every(p => Boolean(answers[r][p.id]));
+                        await commitHostState({ answers, status: allVoted ? 'reveal' : 'playing' });
+                    } else if (p2p.hostConn && p2p.hostConn.open) {
+                        p2p.hostConn.send({ type: 'VOTE', round: r, playerId: state.playerId, payload });
+                    }
+                }
+            }
+
+            async function sendReaction(emoji) {
+                const data = state.roomData;
+                if (!data) return;
+                const sender = state.mode === 'local'
+                    ? 'Group'
+                    : (data.players.find(p => p.id === state.playerId)?.name || 'Player');
+                const reaction = { senderName: sender, emoji, round: data.currentRound };
+
+                if (state.mode === 'local') {
+                    data.reactions = [...(data.reactions || []), reaction];
+                    renderGame(data);
+                } else if (activeEngine === 'firebase') {
+                    try {
+                        await fb.mod.updateDoc(getFbRoomRef(state.roomCode), {
+                            reactions: [...(data.reactions || []), reaction]
+                        });
+                    } catch (_) {}
+                } else if (activeEngine === 'peerjs') {
+                    if (state.isHost) {
+                        await commitHostState({ reactions: [...(data.reactions || []), reaction] });
+                    } else if (p2p.hostConn && p2p.hostConn.open) {
+                        p2p.hostConn.send({ type: 'REACTION', reaction });
+                    }
+                }
+            }
+
+            async function nextRound() {
+                const data = state.roomData;
+                if (!data) return;
+                const nextIdx = data.currentRound + 1;
+                const isDone = nextIdx >= data.deck.length;
+
+                if (state.mode === 'local') {
+                    if (isDone) {
+                        data.status = 'summary';
+                        renderFromState();
+                    } else {
+                        data.currentRound = nextIdx;
+                        data.status = 'playing';
+                        state.localTurnIndex = 0;
+                        showLocalPrivacyCover();
+                    }
+                } else if (state.isHost) {
+                    state.botVotePendingRound = -1;
+                    try {
+                        await commitHostState({
+                            currentRound: isDone ? data.currentRound : nextIdx,
+                            status: isDone ? 'summary' : 'playing'
+                        });
+                    } catch (err) {
+                        showToast(`Advance failed: ${err.message}`, 'error');
+                    }
+                }
+            }
+
+            // =====================================================================
+            // 10. END-OF-GAME MORAL ALIGNMENT REPORT (2 TO 4 PLAYERS)
+            // =====================================================================
+            function renderSummary(data) {
+                const players = data.players;
+                const total = data.deck.length;
+
+                document.getElementById('summary-archetypes').innerHTML = players.map((p, idx) => {
+                    const counts = { utilitarian: 0, idealist: 0, loyalist: 0, pragmatist: 0 };
+                    for (let r = 0; r < total; r++) {
+                        const d = DILEMMAS.find(x => x.id === data.deck[r]);
+                        const ans = data.answers?.[r]?.[p.id];
+                        const opt = d?.options.find(o => o.id === ans?.optionId);
+                        if (opt && counts[opt.trait] !== undefined) counts[opt.trait]++;
+                    }
+                    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                    const key = sorted[0][1] === sorted[1][1] ? 'wildcard' : sorted[0][0];
+                    const arch = ARCHETYPES[key];
+                    const c = PLAYER_COLORS[idx];
+
+                    return `
+                        <div class="card-panel rounded-2xl p-5 border-t-4 ${c.border} space-y-2">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full ${c.bg} text-obsidian font-extrabold flex items-center justify-center">${escapeHtml(p.name.charAt(0).toUpperCase())}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-ivory text-sm truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-xs font-serif font-bold ${c.text}">${arch.name}</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-ivory/90 italic">"${arch.tagline}"</p>
+                            <p class="text-xs text-muted leading-relaxed">${arch.desc}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                // Dynamic Pairwise Compatibility Matrix for 2, 3, or 4 players
+                const pairResults = [];
+                for (let i = 0; i < players.length; i++) {
+                    for (let j = i + 1; j < players.length; j++) {
+                        let matches = 0;
+                        for (let r = 0; r < total; r++) {
+                            const a = data.answers?.[r]?.[players[i].id]?.optionId;
+                            const b = data.answers?.[r]?.[players[j].id]?.optionId;
+                            if (a && a === b) matches++;
+                        }
+                        const pct = Math.round((matches / total) * 100);
+                        pairResults.push({ pA: players[i], pB: players[j], matches, pct });
+                    }
+                }
+
+                const sortedPairs = [...pairResults].sort((a, b) => b.pct - a.pct);
+                const best = sortedPairs[0];
+                const worst = sortedPairs[sortedPairs.length - 1];
+
+                const hiEl = document.getElementById('summary-highlights');
+                if (pairResults.length > 1) {
+                    hiEl.textContent = `Most Aligned: ${best.pA.name} & ${best.pB.name} (${best.pct}%)`;
+                } else if (best) {
+                    hiEl.textContent = `Duo Alignment: ${best.pct}%`;
+                }
+
+                document.getElementById('summary-matrix').innerHTML = pairResults.map(pr => {
+                    const isBest = pairResults.length > 1 && pr === best;
+                    const isWorst = pairResults.length > 1 && pr === worst && worst.pct < best.pct;
+                    const barColor = pr.pct >= 70 ? 'bg-emerald-500' : pr.pct >= 40 ? 'bg-amberaccent' : 'bg-crimsonaccent';
+                    return `
+                        <div class="bg-obsidian/80 rounded-xl p-4 border ${isBest ? 'border-emerald-500/50' : isWorst ? 'border-crimsonaccent/50' : 'border-slateborder'} space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-xs font-bold text-ivory">
+                                <span class="truncate">${escapeHtml(pr.pA.name)} &amp; ${escapeHtml(pr.pB.name)}</span>
+                                <span class="font-mono text-amberaccent shrink-0">${pr.pct}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full" style="width: ${pr.pct}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-muted">
+                                <span>Agreed on ${pr.matches}/${total}</span>
+                                ${isBest ? '<span class="text-emerald-400 font-bold">Most Aligned Duo</span>' : isWorst ? '<span class="text-rose-400 font-bold">Biggest Moral Rivals</span>' : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('btn-play-again').disabled = !(state.mode === 'local' || state.isHost);
+            }
+
+            async function playAgain() {
+                const data = state.roomData;
+                if (!data) return;
+                const newDeck = buildDeck(data.settings.rounds);
+                try {
+                    await commitHostState({
+                        status: 'lobby',
+                        deck: newDeck,
+                        currentRound: 0,
+                        answers: {},
+                        reactions: []
+                    });
+                } catch (err) {
+                    showToast(`Reset failed: ${err.message}`, 'error');
+                }
+            }
+
+            // =====================================================================
+            // 11. IMMEDIATE DOM EVENT BINDINGS (BEFORE ANY NETWORK CALLS)
+            // =====================================================================
+            function bindAllEvents() {
+                document.getElementById('btn-brand-home').addEventListener('click', () => {
+                    if (!document.getElementById('view-landing').classList.contains('hidden')) return;
+                    openConfirmModal('Leave Room?', 'You will exit the current game and return to the home screen.', leaveToHome);
+                });
+
+                document.getElementById('btn-header-status').addEventListener('click', () => {
+                    renderDiagLogs();
+                    document.getElementById('diagnostics-modal').classList.remove('hidden');
+                });
+                document.getElementById('btn-landing-status').addEventListener('click', () => {
+                    renderDiagLogs();
+                    document.getElementById('diagnostics-modal').classList.remove('hidden');
+                });
+                document.getElementById('btn-diag-close').addEventListener('click', () => {
+                    document.getElementById('diagnostics-modal').classList.add('hidden');
+                });
+                document.getElementById('btn-diag-retry').addEventListener('click', () => {
+                    initOnlineEngine(true);
+                });
+                document.getElementById('btn-diag-copy').addEventListener('click', () => {
+                    copyTextMobileSafe(diagLogs.join('\n'), 'Diagnostics copied!');
+                });
+
+                document.getElementById('btn-header-code').addEventListener('click', copyRoomCode);
+                document.getElementById('btn-create-room').addEventListener('click', createOnlineRoom);
+                document.getElementById('btn-join-room').addEventListener('click', joinOnlineRoom);
+                document.getElementById('btn-pass-play').addEventListener('click', startLocalPassAndPlay);
+
+                document.getElementById('btn-lobby-copy-code').addEventListener('click', copyRoomCode);
+                document.getElementById('btn-lobby-copy-link').addEventListener('click', copyInviteLink);
+                document.getElementById('select-rounds').addEventListener('change', updateLobbySettings);
+                document.getElementById('select-timer').addEventListener('change', updateLobbySettings);
+                document.getElementById('btn-add-bot').addEventListener('click', addBotToLobby);
+                document.getElementById('btn-start-game').addEventListener('click', startGame);
+
+                // Event delegation for local player count (2, 3, 4)
+                document.getElementById('local-count-buttons').addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-local-count]');
+                    if (!btn) return;
+                    setLocalPlayerCount(parseInt(btn.dataset.localCount, 10));
+                });
+
+                // Event delegation for removing AI bots in lobby
+                document.getElementById('lobby-slots-container').addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-remove-bot]');
+                    if (!btn) return;
+                    removeBotFromLobby(btn.dataset.removeBot);
+                });
+
+                document.getElementById('btn-privacy-reveal').addEventListener('click', () => {
+                    switchView('view-game');
+                    renderGame(state.roomData);
+                });
+
+                // Event delegation for Option Cards
+                document.getElementById('options-container').addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-option-id]');
+                    if (!btn || btn.disabled) return;
+                    state.selectedOptionId = btn.dataset.optionId;
+                    renderGame(state.roomData);
+                });
+
+                // Event delegation for Reasoning Tags
+                document.getElementById('rationale-tag-container').addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-tag]');
+                    if (!btn || btn.disabled) return;
+                    state.selectedTag = state.selectedTag === btn.dataset.tag ? null : btn.dataset.tag;
+                    renderGame(state.roomData);
+                });
+
+                document.getElementById('btn-lock-choice').addEventListener('click', submitChoice);
+
+                // Event delegation for Live Reactions
+                document.getElementById('reaction-buttons').addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-emoji]');
+                    if (!btn) return;
+                    sendReaction(btn.dataset.emoji);
+                });
+
+                document.getElementById('btn-next-round').addEventListener('click', nextRound);
+                document.getElementById('btn-play-again').addEventListener('click', playAgain);
+                document.getElementById('btn-summary-home').addEventListener('click', leaveToHome);
+
+                document.getElementById('btn-modal-cancel').addEventListener('click', closeConfirmModal);
+                document.getElementById('btn-modal-confirm').addEventListener('click', () => {
+                    if (state.modalCallback) state.modalCallback();
+                    closeConfirmModal();
+                });
+
+                // Auto-fill ?room=CODE if present in URL
+                const params = new URLSearchParams(window.location.search);
+                const roomParam = params.get('room');
+                if (roomParam) {
+                    const clean = roomParam.trim().toUpperCase().slice(0, 4);
+                    document.getElementById('join-code-input').value = clean;
+                    showToast(`Room code ${clean} loaded! Enter your name and tap Join Room.`, 'info');
+                }
+            }
+
+            // Boot immediately
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    bindAllEvents();
+                    initOnlineEngine(false);
+                });
+            } else {
+                bindAllEvents();
+                initOnlineEngine(false);
+            }
+        })();
+    </script>
+</body>
+</html>
